@@ -1,5 +1,7 @@
 from alitra import Frame, Orientation, Pose, Position
 from robot_interface.models.mission.mission import Mission
+from robot_interface.models.mission.polygon import Polygon
+from robot_interface.models.mission.position2d import Position2d
 from robot_interface.models.mission.status import MissionStatus, RobotStatus, TaskStatus
 from robot_interface.models.mission.task import TakeImage
 from robot_interface.test_robot_interface import interface_test
@@ -83,3 +85,24 @@ def test_mission_and_task_status_are_available_after_mission_is_stopped(mocker):
     assert task_status == TaskStatus.Cancelled
     assert mission_status == MissionStatus.Cancelled
     assert robot.robot_status() == RobotStatus.Available
+
+
+def test_update_exclusion_polygons_replaces_stored_polygons():
+    def polygon(zmax: float) -> Polygon:
+        return Polygon(
+            zmin=0,
+            zmax=zmax,
+            positions=[
+                Position2d(x=0, y=0),
+                Position2d(x=1, y=0),
+                Position2d(x=0, y=1),
+            ],
+        )
+
+    robot = Robot(robot_name="Robot", isar_id="00000000-0000-0000-0000-000000000000")
+    assert robot.exclusion_polygons == []
+
+    robot.update_exclusion_polygons([polygon(1), polygon(2)])
+    robot.update_exclusion_polygons([polygon(3)])
+
+    assert robot.exclusion_polygons == [polygon(3)]

@@ -13,6 +13,7 @@ from robot_interface.models.exceptions.robot_exceptions import (
 )
 from robot_interface.models.inspection.inspection import Inspection
 from robot_interface.models.mission.mission import Mission
+from robot_interface.models.mission.polygon import Polygon
 from robot_interface.models.mission.status import MissionStatus, RobotStatus, TaskStatus
 from robot_interface.models.mission.task import (
     InspectionTask,
@@ -44,6 +45,7 @@ class Robot(RobotInterface):
         self.last_task_completion_time: datetime = datetime.now(UTC)
         self.robot_is_home: bool = settings.SHOULD_START_AT_HOME
         self.mission_simulation: MissionSimulation | None = None
+        self.exclusion_polygons: list[Polygon] = []
 
     def initiate_mission(self, mission: Mission) -> None:
         if (
@@ -228,3 +230,7 @@ class Robot(RobotInterface):
 
     def get_battery_level(self):
         return self.telemetry.current_battery_level
+
+    def update_exclusion_polygons(self, polygons: list[Polygon]) -> None:
+        self.exclusion_polygons = list(polygons)
+        logger.info(f"Updated exclusion polygons: {len(self.exclusion_polygons)}")
